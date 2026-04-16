@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bayt al-'Itr</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f0e3;
+    --bg2: #efe5cc;
+    --bg3: #faf5ea;
+    --gold: #9a7230;
+    --gold-light: #b8914a;
+    --gold-dim: #c4a96a;
+    --gold-faint: rgba(154,114,48,0.12);
+    --ink: #2a1f0e;
+    --ink-dim: #6b5530;
+    --ink-faint: #a08050;
+    --red-deep: #8b2020;
+    --border: rgba(154,114,48,0.2);
+    --border-bright: rgba(154,114,48,0.4);
+    --shadow: rgba(100,70,20,0.1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(154,114,48,0.08) 0%, transparent 60%);
+  }
+
+  header {
+    text-align: center;
+    padding: 64px 24px 48px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .header-ornament {
+    color: var(--gold-dim);
+    font-size: 13px;
+    letter-spacing: 8px;
+    margin-bottom: 20px;
+    opacity: 0.8;
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(30px, 8vw, 60px);
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 3px;
+    line-height: 1.1;
+    animation: fadeDown 1s ease both;
+  }
+
+  .arabic-sub {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(14px, 3vw, 17px);
+    color: var(--ink-dim);
+    margin-top: 10px;
+    letter-spacing: 1px;
+    animation: fadeDown 1s 0.15s ease both;
+  }
+
+  .header-line {
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    margin: 28px auto 0;
+    animation: expandWidth 1.2s 0.3s ease both;
+  }
+
+  @keyframes expandWidth { from { width: 0; opacity: 0; } to { width: 120px; opacity: 1; } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    padding: 22px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,248,235,0.6);
+  }
+
+  .stat { text-align: center; }
+
+  .stat-num {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    color: var(--gold);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-family: 'Cinzel', serif;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 28px 24px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--border-bright);
+    color: var(--ink-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+
+  .filter-btn:hover { background: var(--gold-faint); border-color: var(--gold); color: var(--gold); }
+  .filter-btn.active { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+  .add-btn {
+    background: var(--gold);
+    border: 1px solid var(--gold);
+    color: #fff;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    margin-left: 10px;
+  }
+
+  .add-btn:hover { background: var(--gold-light); border-color: var(--gold-light); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 36px 28px 48px;
+    animation: fadeUp 0.7s 0.2s ease both;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 30px 26px 26px;
+    position: relative;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    transform: scaleX(0);
+    transition: transform 0.35s ease;
+  }
+
+  .card:hover { box-shadow: 0 6px 28px var(--shadow); transform: translateY(-2px); border-color: var(--gold-dim); }
+  .card:hover::after { transform: scaleX(1); }
+  .card.past { opacity: 0.7; }
+  .card.past:hover { opacity: 0.9; }
+
+  .card-status {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .owned .status-dot { background: var(--gold); }
+  .past .status-dot { background: var(--red-deep); }
+  .owned .card-status { color: var(--gold); }
+  .past .card-status { color: var(--red-deep); }
+
+  .card-brand {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--ink-faint);
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
+    min-height: 16px;
+  }
+
+  .card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 18px;
+  }
+
+  .card-rating { display: flex; gap: 3px; }
+  .star { color: #d9c49a; font-size: 15px; }
+  .star.filled { color: var(--gold); }
+
+  .card-actions {
+    position: absolute;
+    top: 14px; right: 14px;
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card:hover .card-actions { opacity: 1; }
+
+  .card-action-btn {
+    background: rgba(154,114,48,0.08);
+    border: 1px solid var(--border-bright);
+    color: var(--ink-dim);
+    font-size: 11px;
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .card-action-btn:hover { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .card-action-btn.delete:hover { background: var(--red-deep); border-color: var(--red-deep); color: #fff; }
+
+  .empty {
+    text-align: center;
+    padding: 80px 24px;
+    color: var(--ink-faint);
+    font-style: italic;
+    font-size: 18px;
+    grid-column: 1 / -1;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(42,31,14,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg3);
+    border: 1px solid var(--border-bright);
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 460px;
+    position: relative;
+    transform: translateY(18px);
+    transition: transform 0.3s ease;
+    box-shadow: 0 20px 60px rgba(100,70,20,0.2);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-family: 'Cinzel', serif;
+    font-size: 17px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+
+  .form-group { margin-bottom: 18px; }
+
+  label {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 7px;
+  }
+
+  input, select {
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--border-bright);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    padding: 10px 13px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus { border-color: var(--gold); }
+  select option { background: #fff; color: var(--ink); }
+
+  .rating-input { display: flex; gap: 8px; }
+
+  .rating-star {
+    font-size: 24px;
+    color: #d9c49a;
+    cursor: pointer;
+    transition: color 0.15s;
+    line-height: 1;
+  }
+
+  .rating-star.selected, .rating-star:hover { color: var(--gold); }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 28px; }
+
+  .btn-primary {
+    flex: 1;
+    background: var(--gold);
+    border: none;
+    color: #fff;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-primary:hover { background: var(--gold-light); }
+
+  .btn-secondary {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--border-bright);
+    color: var(--ink-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  .close-btn {
+    position: absolute;
+    top: 14px; right: 16px;
+    background: none;
+    border: none;
+    color: var(--ink-faint);
+    font-size: 17px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+
+  .close-btn:hover { color: var(--gold); }
+
+  footer {
+    text-align: center;
+    padding: 36px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--ink-faint);
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  .ornament { color: var(--gold-dim); letter-spacing: 8px; font-size: 12px; display: block; margin-bottom: 10px; }
+
+  @media (max-width: 480px) {
+    .grid { padding: 24px 16px 40px; gap: 14px; }
+    .modal { padding: 32px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-ornament">&#10022; &#10022; &#10022;</div>
+  <h1>Bayt al-'Itr</h1>
+  <div class="arabic-sub">بيت العطر &nbsp;&mdash;&nbsp; The House of Perfume</div>
+  <div class="header-line"></div>
+</header>
+
+<div class="stats">
+  <div class="stat">
+    <span class="stat-num" id="totalCount">0</span>
+    <span class="stat-label">Total</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" id="ownedCount">0</span>
+    <span class="stat-label">In Collection</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" id="pastCount">0</span>
+    <span class="stat-label">Past</span>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn" data-filter="owned">In Collection</button>
+  <button class="filter-btn" data-filter="past">Past</button>
+  <button class="add-btn" id="openAddModal">+ Add Perfume</button>
+</div>
+
+<div class="grid" id="grid">
+  <div class="empty">Your archive awaits. Add your first perfume above.</div>
+</div>
+
+<footer>
+  <span class="ornament">&#10022; &#10022; &#10022;</span>
+  Bayt al-'Itr &mdash; A Personal Fragrance Archive
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="close-btn" id="closeModal">&#10005;</button>
+    <div class="modal-title" id="modalTitle">Add Perfume</div>
+
+    <div class="form-group">
+      <label>Perfume Name</label>
+      <input type="text" id="inputName" placeholder="e.g. Oud Wood">
+    </div>
+    <div class="form-group">
+      <label>Brand / House</label>
+      <input type="text" id="inputBrand" placeholder="e.g. Tom Ford">
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select id="inputStatus">
+        <option value="owned">In Collection (Currently Own)</option>
+        <option value="past">Past (Finished / No Longer Have)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Rating</label>
+      <div class="rating-input" id="ratingInput">
+        <span class="rating-star" data-val="1">&#9733;</span>
+        <span class="rating-star" data-val="2">&#9733;</span>
+        <span class="rating-star" data-val="3">&#9733;</span>
+        <span class="rating-star" data-val="4">&#9733;</span>
+        <span class="rating-star" data-val="5">&#9733;</span>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelModal">Cancel</button>
+      <button class="btn-primary" id="saveModal">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'bayt_al_itr_v1';
+  let perfumes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let currentFilter = 'all';
+  let editingId = null;
+  let selectedRating = 0;
+
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(perfumes)); }
+  function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+  function renderStars(rating) {
+    let html = '';
+    for (let i = 1; i <= 5; i++) html += `<span class="star ${i <= rating ? 'filled' : ''}">&#9733;</span>`;
+    return html;
+  }
+
+  function escHtml(str) {
+    if (!str) return '';
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('grid');
+    const filtered = currentFilter === 'all' ? perfumes : perfumes.filter(p => p.status === currentFilter);
+
+    document.getElementById('totalCount').textContent = perfumes.length;
+    document.getElementById('ownedCount').textContent = perfumes.filter(p => p.status === 'owned').length;
+    document.getElementById('pastCount').textContent = perfumes.filter(p => p.status === 'past').length;
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="empty">No perfumes here yet.</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => `
+      <div class="card ${p.status}">
+        <div class="card-actions">
+          <button class="card-action-btn edit-btn" data-id="${p.id}">&#9998;</button>
+          <button class="card-action-btn delete delete-btn" data-id="${p.id}">&#10005;</button>
+        </div>
+        <div class="card-status ${p.status}">
+          <span class="status-dot"></span>
+          ${p.status === 'owned' ? 'In Collection' : 'Past'}
+        </div>
+        <div class="card-brand">${escHtml(p.brand) || '&nbsp;'}</div>
+        <div class="card-name">${escHtml(p.name)}</div>
+        <div class="card-rating">${renderStars(p.rating)}</div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.edit-btn').forEach(btn =>
+      btn.addEventListener('click', e => { e.stopPropagation(); openEdit(btn.dataset.id); })
+    );
+    grid.querySelectorAll('.delete-btn').forEach(btn =>
+      btn.addEventListener('click', e => { e.stopPropagation(); deletePerfume(btn.dataset.id); })
+    );
+  }
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderGrid();
+    });
+  });
+
+  function openModal(title) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    editingId = null; selectedRating = 0;
+    document.getElementById('inputName').value = '';
+    document.getElementById('inputBrand').value = '';
+    document.getElementById('inputStatus').value = 'owned';
+    updateRatingStars(0);
+  }
+
+  document.getElementById('openAddModal').addEventListener('click', () => openModal('Add Perfume'));
+  document.getElementById('closeModal').addEventListener('click', closeModal);
+  document.getElementById('cancelModal').addEventListener('click', closeModal);
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  });
+
+  function updateRatingStars(val) {
+    document.querySelectorAll('#ratingInput .rating-star').forEach(s =>
+      s.classList.toggle('selected', parseInt(s.dataset.val) <= val)
+    );
+  }
+
+  document.querySelectorAll('#ratingInput .rating-star').forEach(star => {
+    star.addEventListener('click', () => { selectedRating = parseInt(star.dataset.val); updateRatingStars(selectedRating); });
+    star.addEventListener('mouseover', () => updateRatingStars(parseInt(star.dataset.val)));
+    star.addEventListener('mouseout', () => updateRatingStars(selectedRating));
+  });
+
+  document.getElementById('saveModal').addEventListener('click', () => {
+    const name = document.getElementById('inputName').value.trim();
+    const brand = document.getElementById('inputBrand').value.trim();
+    const status = document.getElementById('inputStatus').value;
+    if (!name) { document.getElementById('inputName').focus(); return; }
+
+    if (editingId) {
+      const idx = perfumes.findIndex(p => p.id === editingId);
+      if (idx !== -1) perfumes[idx] = { ...perfumes[idx], name, brand, status, rating: selectedRating };
+    } else {
+      perfumes.unshift({ id: genId(), name, brand, status, rating: selectedRating });
+    }
+    save(); renderGrid(); closeModal();
+  });
+
+  function openEdit(id) {
+    const p = perfumes.find(x => x.id === id);
+    if (!p) return;
+    editingId = id;
+    document.getElementById('inputName').value = p.name;
+    document.getElementById('inputBrand').value = p.brand || '';
+    document.getElementById('inputStatus').value = p.status;
+    selectedRating = p.rating || 0;
+    updateRatingStars(selectedRating);
+    openModal('Edit Perfume');
+  }
+
+  function deletePerfume(id) {
+    if (!confirm('Remove this perfume from the archive?')) return;
+    perfumes = perfumes.filter(p => p.id !== id);
+    save(); renderGrid();
+  }
+
+  renderGrid();
+</script>
+</body>
+</html>
